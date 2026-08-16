@@ -122,6 +122,11 @@ void draw_game(void) {
 void update_game(void) {
     if (IsKeyDown(KEY_UP)) player_one.rec.y -= player_one.speed.y;
     if (IsKeyDown(KEY_DOWN)) player_one.rec.y += player_one.speed.y;
+
+    if (player_one.rec.y <= NORTH_LINE_Y) player_one.rec.y = NORTH_LINE_Y - 1;
+    if (player_one.rec.y >= SOUTH_LINE_Y - player_one.rec.height) {
+        player_one.rec.y = SOUTH_LINE_Y - player_one.rec.height;
+    }
 }
 
 void draw_update_game(void) {
