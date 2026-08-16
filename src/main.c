@@ -88,8 +88,8 @@ void init_game(void) {
     player_two.rec.y = 205;
     player_two.rec.width = 5;
     player_two.rec.height = 40;
-    player_two.speed.x = 5;
-    player_two.speed.y = 5;
+    player_two.speed.x = 4;
+    player_two.speed.y = 4;
     player_two.color = MAROON;
 
     ball.rec.x = 60;
