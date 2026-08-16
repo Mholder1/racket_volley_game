@@ -127,6 +127,14 @@ void update_game(void) {
     if (player_one.rec.y >= SOUTH_LINE_Y - player_one.rec.height) {
         player_one.rec.y = SOUTH_LINE_Y - player_one.rec.height;
     }
+
+    if (player_two.rec.y < ball.rec.y) player_two.rec.y += player_two.speed.y;
+    if (player_two.rec.y > ball.rec.y) player_two.rec.y -= player_two.speed.y;
+
+    if (player_two.rec.y <= NORTH_LINE_Y) player_two.rec.y = NORTH_LINE_Y - 1;
+    if (player_two.rec.y >= SOUTH_LINE_Y - player_two.rec.height) {
+        player_two.rec.y = SOUTH_LINE_Y - player_two.rec.height;
+    }
 }
 
 void draw_update_game(void) {
