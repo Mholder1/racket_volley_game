@@ -38,6 +38,10 @@ static Player player_two = { 0 };
 static Ball ball = { 0 };
 
 static void init_game(void);
+static void draw_game(void);
+static void update_game(void);
+static void draw_update_game(void);
+
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -50,6 +54,7 @@ int main(void)
     const int screenHeight = 450;
 
     InitWindow(screenWidth, screenHeight, "Racket Game");
+    init_game();
 
     SetTargetFPS(60);
     //--------------------------------------------------------------------------------------
@@ -57,21 +62,7 @@ int main(void)
     // Main game loop
     while (!WindowShouldClose())
     {
-        BeginDrawing();
-
-            ClearBackground(BLACK);
-
-			// Draw court - DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color Color);
-            DrawLine(NORTH_LINE_STARTPOS_X, NORTH_LINE_Y, NORTH_LINE_ENDPOS_X, NORTH_LINE_Y, RAYWHITE);
-            DrawLine(SOUTH_LINE_STARTPOS_X, SOUTH_LINE_Y, SOUTH_LINE_ENDPOS_X, SOUTH_LINE_Y, RAYWHITE);
-            DrawLine(EAST_LINE_X, EAST_LINE_STARTPOS_Y, EAST_LINE_X, EAST_LINE_ENDPOS_Y, RAYWHITE);
-            DrawLine(WEST_LINE_X, WEST_LINE_STARTPOS_Y, WEST_LINE_X, WEST_LINE_ENDPOS_Y, RAYWHITE);
-            DrawLine(HALFWAY_LINE_X, HALFWAY_LINE_STARTPOS_Y, HALFWAY_LINE_X, HALFWAY_LINE_ENDPOS_Y, RAYWHITE);
-            init_game();
-
-
-        EndDrawing();
-        //----------------------------------------------------------------------------------
+        draw_update_game();
     }
 
     // De-Initialization
@@ -108,7 +99,32 @@ void init_game(void) {
     ball.inplay = false;
     ball.color = LIME;
 
-    DrawRectangleRec(player_one.rec, player_one.color);
-    DrawRectangleRec(player_two.rec, player_two.color);
-    DrawRectangleRec(ball.rec, ball.color);
+}
+
+void draw_game(void) {
+    BeginDrawing();
+
+        ClearBackground(BLACK);
+
+        // Draw court - DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color Color);
+        DrawLine(NORTH_LINE_STARTPOS_X, NORTH_LINE_Y, NORTH_LINE_ENDPOS_X, NORTH_LINE_Y, RAYWHITE);
+        DrawLine(SOUTH_LINE_STARTPOS_X, SOUTH_LINE_Y, SOUTH_LINE_ENDPOS_X, SOUTH_LINE_Y, RAYWHITE);
+        DrawLine(EAST_LINE_X, EAST_LINE_STARTPOS_Y, EAST_LINE_X, EAST_LINE_ENDPOS_Y, RAYWHITE);
+        DrawLine(WEST_LINE_X, WEST_LINE_STARTPOS_Y, WEST_LINE_X, WEST_LINE_ENDPOS_Y, RAYWHITE);
+        DrawLine(HALFWAY_LINE_X, HALFWAY_LINE_STARTPOS_Y, HALFWAY_LINE_X, HALFWAY_LINE_ENDPOS_Y, RAYWHITE);
+        DrawRectangleRec(player_one.rec, player_one.color);
+        DrawRectangleRec(player_two.rec, player_two.color);
+        DrawRectangleRec(ball.rec, ball.color);
+
+    EndDrawing();
+}
+
+void update_game(void) {
+    if (IsKeyDown(KEY_UP)) player_one.rec.y -= player_one.speed.y;
+    if (IsKeyDown(KEY_DOWN)) player_one.rec.y += player_one.speed.y;
+}
+
+void draw_update_game(void) {
+    draw_game();
+    update_game();
 }
