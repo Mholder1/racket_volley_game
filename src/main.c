@@ -31,6 +31,7 @@ typedef struct Ball {
     Vector2 speed;
     bool inplay;
     Color color;
+    bool going_up;
 } Ball;
 
 static Player player_one = { 0 };
@@ -94,8 +95,9 @@ void init_game(void) {
     ball.rec.y = 225;
     ball.rec.width = 8;
     ball.rec.height = 8;
-    ball.speed.x = 15;
-    ball.speed.y = 15;
+    ball.speed.x = 5;
+    ball.speed.y = 5;
+    ball.going_up = false;
     ball.inplay = false;
     ball.color = LIME;
 
@@ -134,6 +136,31 @@ void update_game(void) {
     if (player_two.rec.y <= NORTH_LINE_Y) player_two.rec.y = NORTH_LINE_Y - 1;
     if (player_two.rec.y >= SOUTH_LINE_Y - player_two.rec.height) {
         player_two.rec.y = SOUTH_LINE_Y - player_two.rec.height;
+    }
+
+    // Player one press spacebar to start game
+    if (ball.inplay == false) {
+        if (IsKeyPressed(KEY_SPACE)) {
+            ball.rec.y -= ball.speed.y;
+            ball.rec.x += ball.speed.x;
+            ball.inplay = true;
+            ball.going_up = true;
+        }
+    }
+
+    if (ball.inplay == true) {
+        // If ball hits top of court, reverse direction
+        if (ball.rec.y <= NORTH_LINE_Y && ball.going_up == true) {
+            ball.rec.y = NORTH_LINE_Y - 1;
+            ball.going_up = false;
+        }
+        if (ball.rec.y >= (SOUTH_LINE_Y - ball.rec.height) && ball.going_up == false) {
+            ball.rec.y = SOUTH_LINE_Y - ball.rec.height;
+            ball.going_up = true;
+        }
+        if (ball.going_up == true) ball.rec.y -= ball.speed.y;
+        if (ball.going_up == false) ball.rec.y += ball.speed.y;
+        ball.rec.x += ball.speed.x;
     }
 }
 
