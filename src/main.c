@@ -32,6 +32,7 @@ typedef struct Ball {
     bool inplay;
     Color color;
     bool going_up;
+    bool collided;
 } Ball;
 
 static Player player_one = { 0 };
@@ -98,6 +99,7 @@ void init_game(void) {
     ball.speed.x = 5;
     ball.speed.y = 5;
     ball.going_up = false;
+    ball.collided = false;
     ball.inplay = false;
     ball.color = LIME;
 
@@ -160,7 +162,14 @@ void update_game(void) {
         }
         if (ball.going_up == true) ball.rec.y -= ball.speed.y;
         if (ball.going_up == false) ball.rec.y += ball.speed.y;
-        ball.rec.x += ball.speed.x;
+        if (ball.collided == false) {
+            ball.rec.x += ball.speed.x;
+        } else {
+            ball.rec.x -= ball.speed.x;
+        }
+
+        if (CheckCollisionRecs(player_one.rec, ball.rec)) ball.collided = false;
+        if (CheckCollisionRecs(player_two.rec, ball.rec)) ball.collided = true;
     }
 }
 
