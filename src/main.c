@@ -81,8 +81,8 @@ void init_game(void) {
     player_one.rec.y = 205;
     player_one.rec.width = 5;
     player_one.rec.height = 40;
-    player_one.speed.x = 5;
-    player_one.speed.y = 5;
+    player_one.speed.x = 4;
+    player_one.speed.y = 4;
     player_one.color = RAYWHITE;
 
     player_two.rec.x = 750;
@@ -127,8 +127,8 @@ void draw_game(void) {
 }
 
 void update_game(void) {
-    if (IsKeyDown(KEY_UP)) player_one.rec.y -= player_one.speed.y;
-    if (IsKeyDown(KEY_DOWN)) player_one.rec.y += player_one.speed.y;
+    if (IsKeyDown(KEY_UP) && ball.inplay == true) player_one.rec.y -= player_one.speed.y;
+    if (IsKeyDown(KEY_DOWN)  && ball.inplay == true) player_one.rec.y += player_one.speed.y;
 
     if (player_one.rec.y <= NORTH_LINE_Y) player_one.rec.y = NORTH_LINE_Y - 1;
     if (player_one.rec.y >= SOUTH_LINE_Y - player_one.rec.height) {
