@@ -24,6 +24,7 @@ typedef struct Player {
     Rectangle rec;
     Vector2 speed;
     Color color;
+    int score;
 } Player;
 
 typedef struct Ball {
@@ -119,6 +120,8 @@ void draw_game(void) {
         DrawRectangleRec(player_one.rec, player_one.color);
         DrawRectangleRec(player_two.rec, player_two.color);
         DrawRectangleRec(ball.rec, ball.color);
+        DrawText(TextFormat("%i", player_one.score), 370, 20, 40, GRAY);
+        DrawText(TextFormat("%i", player_two.score), 410, 20, 40, GRAY);
 
     EndDrawing();
 }
@@ -170,6 +173,15 @@ void update_game(void) {
 
         if (CheckCollisionRecs(player_one.rec, ball.rec)) ball.collided = false;
         if (CheckCollisionRecs(player_two.rec, ball.rec)) ball.collided = true;
+
+        if (ball.rec.x >= EAST_LINE_X) {
+            player_one.score += 1;
+            init_game();
+        }
+        if (ball.rec.x <= WEST_LINE_X) {
+            player_two.score += 1;
+            init_game();
+        }
     }
 }
 
