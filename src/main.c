@@ -44,6 +44,7 @@ static void init_game(void);
 static void draw_game(void);
 static void update_game(void);
 static void draw_update_game(void);
+static bool game_over = false;
 
 
 //------------------------------------------------------------------------------------
@@ -111,76 +112,97 @@ void draw_game(void) {
 
         ClearBackground(BLACK);
 
-        // Draw court - DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color Color);
-        DrawLine(NORTH_LINE_STARTPOS_X, NORTH_LINE_Y, NORTH_LINE_ENDPOS_X, NORTH_LINE_Y, RAYWHITE);
-        DrawLine(SOUTH_LINE_STARTPOS_X, SOUTH_LINE_Y, SOUTH_LINE_ENDPOS_X, SOUTH_LINE_Y, RAYWHITE);
-        DrawLine(EAST_LINE_X, EAST_LINE_STARTPOS_Y, EAST_LINE_X, EAST_LINE_ENDPOS_Y, RAYWHITE);
-        DrawLine(WEST_LINE_X, WEST_LINE_STARTPOS_Y, WEST_LINE_X, WEST_LINE_ENDPOS_Y, RAYWHITE);
-        DrawLine(HALFWAY_LINE_X, HALFWAY_LINE_STARTPOS_Y, HALFWAY_LINE_X, HALFWAY_LINE_ENDPOS_Y, RAYWHITE);
-        DrawRectangleRec(player_one.rec, player_one.color);
-        DrawRectangleRec(player_two.rec, player_two.color);
-        DrawRectangleRec(ball.rec, ball.color);
-        DrawText(TextFormat("%i", player_one.score), 370, 20, 40, GRAY);
-        DrawText(TextFormat("%i", player_two.score), 410, 20, 40, GRAY);
+        if (!game_over) {
+            // Draw court - DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color Color);
+            DrawLine(NORTH_LINE_STARTPOS_X, NORTH_LINE_Y, NORTH_LINE_ENDPOS_X, NORTH_LINE_Y, RAYWHITE);
+            DrawLine(SOUTH_LINE_STARTPOS_X, SOUTH_LINE_Y, SOUTH_LINE_ENDPOS_X, SOUTH_LINE_Y, RAYWHITE);
+            DrawLine(EAST_LINE_X, EAST_LINE_STARTPOS_Y, EAST_LINE_X, EAST_LINE_ENDPOS_Y, RAYWHITE);
+            DrawLine(WEST_LINE_X, WEST_LINE_STARTPOS_Y, WEST_LINE_X, WEST_LINE_ENDPOS_Y, RAYWHITE);
+            DrawLine(HALFWAY_LINE_X, HALFWAY_LINE_STARTPOS_Y, HALFWAY_LINE_X, HALFWAY_LINE_ENDPOS_Y, RAYWHITE);
+            DrawRectangleRec(player_one.rec, player_one.color);
+            DrawRectangleRec(player_two.rec, player_two.color);
+            DrawRectangleRec(ball.rec, ball.color);
+            DrawText(TextFormat("%i", player_one.score), 370, 20, 40, GRAY);
+            DrawText(TextFormat("%i", player_two.score), 410, 20, 40, GRAY);
+        } else {
+            if (player_one.score > player_two.score) {
+                DrawText(TextFormat("%s", "Congratulations, you win! Press [ENTER] to play again"), 10, 20, 25, GREEN);
+            } else {
+                DrawText(TextFormat("%s", "Uh oh, you lose. Press [ENTER] to play again"), 10, 20, 25, RED);
+            }
+        }
 
     EndDrawing();
 }
 
 void update_game(void) {
-    if (IsKeyDown(KEY_UP) && ball.inplay == true) player_one.rec.y -= player_one.speed.y;
-    if (IsKeyDown(KEY_DOWN)  && ball.inplay == true) player_one.rec.y += player_one.speed.y;
+    if (!game_over) {
+        if (IsKeyDown(KEY_UP) && ball.inplay == true) player_one.rec.y -= player_one.speed.y;
+        if (IsKeyDown(KEY_DOWN)  && ball.inplay == true) player_one.rec.y += player_one.speed.y;
 
-    if (player_one.rec.y <= NORTH_LINE_Y) player_one.rec.y = NORTH_LINE_Y - 1;
-    if (player_one.rec.y >= SOUTH_LINE_Y - player_one.rec.height) {
-        player_one.rec.y = SOUTH_LINE_Y - player_one.rec.height;
-    }
-
-    if (player_two.rec.y < ball.rec.y) player_two.rec.y += player_two.speed.y;
-    if (player_two.rec.y > ball.rec.y) player_two.rec.y -= player_two.speed.y;
-
-    if (player_two.rec.y <= NORTH_LINE_Y) player_two.rec.y = NORTH_LINE_Y - 1;
-    if (player_two.rec.y >= SOUTH_LINE_Y - player_two.rec.height) {
-        player_two.rec.y = SOUTH_LINE_Y - player_two.rec.height;
-    }
-
-    // Player one press spacebar to start game
-    if (ball.inplay == false) {
-        if (IsKeyPressed(KEY_SPACE)) {
-            ball.rec.y -= ball.speed.y;
-            ball.rec.x += ball.speed.x;
-            ball.inplay = true;
-            ball.going_up = true;
-        }
-    }
-
-    if (ball.inplay == true) {
-        // If ball hits top of court, reverse direction
-        if (ball.rec.y <= NORTH_LINE_Y && ball.going_up == true) {
-            ball.rec.y = NORTH_LINE_Y - 1;
-            ball.going_up = false;
-        }
-        if (ball.rec.y >= (SOUTH_LINE_Y - ball.rec.height) && ball.going_up == false) {
-            ball.rec.y = SOUTH_LINE_Y - ball.rec.height;
-            ball.going_up = true;
-        }
-        if (ball.going_up == true) ball.rec.y -= ball.speed.y;
-        if (ball.going_up == false) ball.rec.y += ball.speed.y;
-        if (ball.collided == false) {
-            ball.rec.x += ball.speed.x;
-        } else {
-            ball.rec.x -= ball.speed.x;
+        if (player_one.rec.y <= NORTH_LINE_Y) player_one.rec.y = NORTH_LINE_Y - 1;
+        if (player_one.rec.y >= SOUTH_LINE_Y - player_one.rec.height) {
+            player_one.rec.y = SOUTH_LINE_Y - player_one.rec.height;
         }
 
-        if (CheckCollisionRecs(player_one.rec, ball.rec)) ball.collided = false;
-        if (CheckCollisionRecs(player_two.rec, ball.rec)) ball.collided = true;
+        if (player_two.rec.y < ball.rec.y) player_two.rec.y += player_two.speed.y;
+        if (player_two.rec.y > ball.rec.y) player_two.rec.y -= player_two.speed.y;
 
-        if (ball.rec.x >= EAST_LINE_X) {
-            player_one.score += 1;
+        if (player_two.rec.y <= NORTH_LINE_Y) player_two.rec.y = NORTH_LINE_Y - 1;
+        if (player_two.rec.y >= SOUTH_LINE_Y - player_two.rec.height) {
+            player_two.rec.y = SOUTH_LINE_Y - player_two.rec.height;
+        }
+
+        // Player one press spacebar to start game
+        if (ball.inplay == false) {
+            if (IsKeyPressed(KEY_SPACE)) {
+                ball.rec.y -= ball.speed.y;
+                ball.rec.x += ball.speed.x;
+                ball.inplay = true;
+                ball.going_up = true;
+            }
+        }
+
+        if (ball.inplay == true) {
+            // If ball hits top of court, reverse direction
+            if (ball.rec.y <= NORTH_LINE_Y && ball.going_up == true) {
+                ball.rec.y = NORTH_LINE_Y - 1;
+                ball.going_up = false;
+            }
+            if (ball.rec.y >= (SOUTH_LINE_Y - ball.rec.height) && ball.going_up == false) {
+                ball.rec.y = SOUTH_LINE_Y - ball.rec.height;
+                ball.going_up = true;
+            }
+            if (ball.going_up == true) ball.rec.y -= ball.speed.y;
+            if (ball.going_up == false) ball.rec.y += ball.speed.y;
+            if (ball.collided == false) {
+                ball.rec.x += ball.speed.x;
+            } else {
+                ball.rec.x -= ball.speed.x;
+            }
+
+            if (CheckCollisionRecs(player_one.rec, ball.rec)) ball.collided = false;
+            if (CheckCollisionRecs(player_two.rec, ball.rec)) ball.collided = true;
+
+            if (ball.rec.x >= EAST_LINE_X) {
+                player_one.score += 1;
+                init_game();
+            }
+            if (ball.rec.x <= WEST_LINE_X) {
+                player_two.score += 1;
+                init_game();
+            }
+            if (player_one.score == 3 || player_two.score == 3) {
+                game_over = true;
+            }
+        }
+    } else {
+        if (IsKeyPressed(KEY_ENTER))
+        {
             init_game();
-        }
-        if (ball.rec.x <= WEST_LINE_X) {
-            player_two.score += 1;
-            init_game();
+            player_one.score = 0;
+            player_two.score = 0;
+            game_over = false;
         }
     }
 }
