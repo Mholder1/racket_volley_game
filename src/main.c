@@ -20,6 +20,8 @@
 #define HALFWAY_LINE_ENDPOS_Y   440
 #define HALFWAY_LINE_X          400
 
+typedef enum { BEGINNER = 0, INTERMEDIATE, ADVANCED, IMPOSSIBLE } Difficulty;
+
 typedef struct Player {
     Rectangle rec;
     Vector2 speed;
@@ -39,6 +41,7 @@ typedef struct Ball {
 static Player player_one = { 0 };
 static Player player_two = { 0 };
 static Ball ball = { 0 };
+static Difficulty difficulty = { 0 };
 
 static void init_game(void);
 static void draw_game(void);
@@ -58,6 +61,7 @@ int main(void)
     const int screenHeight = 450;
 
     InitWindow(screenWidth, screenHeight, "Racket Game");
+    difficulty = BEGINNER;
     init_game();
 
     SetTargetFPS(60);
@@ -90,21 +94,16 @@ void init_game(void) {
     player_two.rec.y = 205;
     player_two.rec.width = 5;
     player_two.rec.height = 40;
-    player_two.speed.x = 4;
-    player_two.speed.y = 4;
     player_two.color = MAROON;
 
     ball.rec.x = 60;
     ball.rec.y = 225;
     ball.rec.width = 8;
     ball.rec.height = 8;
-    ball.speed.x = 5;
-    ball.speed.y = 5;
     ball.going_up = false;
     ball.collided = false;
     ball.inplay = false;
     ball.color = LIME;
-
 }
 
 void draw_game(void) {
@@ -126,7 +125,11 @@ void draw_game(void) {
             DrawText(TextFormat("%i", player_two.score), 410, 20, 40, GRAY);
         } else {
             if (player_one.score > player_two.score) {
-                DrawText(TextFormat("%s", "Congratulations, you win! Press [ENTER] to play again"), 10, 20, 25, GREEN);
+                if (difficulty == IMPOSSIBLE) {
+                    DrawText(TextFormat("%s", "Congratulations, you beat the game! Press [ENTER] to play again."), 10, 20, 25, GREEN);
+                } else {
+                    DrawText(TextFormat("%s", "Congratulations, you win! Press [ENTER] to play the next level."), 10, 20, 25, GREEN);
+                }
             } else {
                 DrawText(TextFormat("%s", "Uh oh, you lose. Press [ENTER] to play again"), 10, 20, 25, RED);
             }
@@ -137,6 +140,56 @@ void draw_game(void) {
 
 void update_game(void) {
     if (!game_over) {
+        switch (difficulty) {
+            case BEGINNER: {
+                DrawText(TextFormat("%s", "Level: Beginner"), 20, 20, 25, GRAY);
+                player_two.speed.x = 2;
+                player_two.speed.y = 2;
+                ball.speed.x = 3;
+                ball.speed.y = 3;
+                if (player_one.score == 3) {
+                    player_one.score = 0;
+                    player_two.score = 0;
+                    difficulty = INTERMEDIATE;
+                }
+            } break;
+            case INTERMEDIATE: {
+                DrawText(TextFormat("%s", "Level: Intermediate"), 20, 20, 25, GRAY);
+                player_two.speed.x = 3;
+                player_two.speed.y = 3;
+                ball.speed.x = 4;
+                ball.speed.y = 4;
+                if (player_one.score == 3) {
+                    player_one.score = 0;
+                    player_two.score = 0;
+                    difficulty = ADVANCED;
+                }
+            } break;
+            case ADVANCED: {
+                DrawText(TextFormat("%s", "Level: Advanced"), 20, 20, 25, GRAY);
+                player_two.speed.x = 4;
+                player_two.speed.y = 4;
+                ball.speed.x = 5;
+                ball.speed.y = 5;
+                if (player_one.score == 3) {
+                    player_one.score = 0;
+                    player_two.score = 0;
+                    difficulty = IMPOSSIBLE;
+                }
+            } break;
+            case IMPOSSIBLE: {
+                DrawText(TextFormat("%s", "Level: Impossible"), 20, 20, 25, RED);
+                player_two.speed.x = 5;
+                player_two.speed.y = 5;
+                ball.speed.x = 5;
+                ball.speed.y = 5;
+                if (player_one.score == 3 || player_two.score == 3) {
+                    game_over = true;
+                    difficulty = BEGINNER;
+                }
+            } break;
+            default: break;
+        }
         if (IsKeyDown(KEY_UP) && ball.inplay == true) player_one.rec.y -= player_one.speed.y;
         if (IsKeyDown(KEY_DOWN)  && ball.inplay == true) player_one.rec.y += player_one.speed.y;
 
@@ -192,8 +245,9 @@ void update_game(void) {
                 player_two.score += 1;
                 init_game();
             }
-            if (player_one.score == 3 || player_two.score == 3) {
+            if (player_two.score == 3) {
                 game_over = true;
+                difficulty = BEGINNER;
             }
         }
     } else {
