@@ -60,7 +60,7 @@ int main(void)
     const int screenWidth = 800;
     const int screenHeight = 450;
 
-    InitWindow(screenWidth, screenHeight, "Racket Game");
+    InitWindow(screenWidth, screenHeight, "Racketball");
     difficulty = BEGINNER;
     init_game();
 
